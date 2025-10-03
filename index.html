@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bonfire 🔥 Cozy Chat</title>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/* ---------------- RESET + VARIABLES ---------------- */
+* { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --deep-red:#8b2e2e;
+  --orange:#d9773b;
+  --pale-yellow:#ffe8a3;
+  --cream-tan:#fbe8c5;
+  --text-light:#fff8f0;
+  --shadow:rgba(0,0,0,0.2);
+  --radius:12px;
+  --font-main:'Inter',sans-serif;
+  --font-accent:'Comfortaa',cursive;
+}
+
+/* ---------------- BODY ---------------- */
+body {
+  font-family:var(--font-main);
+  background:linear-gradient(to bottom,#8b2e2e 20%,#5a1a1a 100%);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  padding-top:80px;
+  color:var(--text-light);
+}
+
+/* ---------------- HEADER ---------------- */
+header {
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:70px;
+  background:rgba(139,46,46,0.95);
+  color:var(--pale-yellow);
+  font-family:var(--font-accent);
+  font-size:2rem;
+  font-weight:600;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  z-index:10;
+  border-bottom:2px solid var(--pale-yellow);
+}
+
+/* ---------------- AUTH ---------------- */
+#auth-container {
+  background:var(--cream-tan);
+  padding:2rem;
+  border-radius:var(--radius);
+  width:90%;
+  max-width:400px;
+  display:flex;
+  flex-direction:column;
+  gap:1rem;
+  box-shadow:0 6px 15px var(--shadow);
+}
+#auth-container input {
+  padding:0.8rem;
+  border-radius:var(--radius);
+  border:none;
+  font-size:1rem;
+}
+#auth-container button {
+  padding:0.8rem;
+  border-radius:var(--radius);
+  border:none;
+  background:var(--orange);
+  color:var(--cream-tan);
+  font-weight:bold;
+  cursor:pointer;
+  transition:0.3s;
+}
+#auth-container button:hover { background:var(--pale-yellow); color:#5a1a1a; }
+
+/* ---------------- CHAT ---------------- */
+#chat-container {
+  display:none;
+  width:90%;
+  max-width:480px;
+  background:var(--cream-tan);
+  border-radius:var(--radius);
+  box-shadow:0 8px 20px var(--shadow);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  position:relative;
+}
+#messages {
+  flex:1;
+  padding:1rem;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:0.5rem;
+}
+#messages div {
+  background:linear-gradient(120deg, rgba(217,119,59,0.1), rgba(255,232,197,0.1));
+  border-left:4px solid var(--orange);
+  padding:0.6rem 1rem;
+  border-radius:var(--radius);
+  word-wrap:break-word;
+}
+#input-area {
+  display:flex;
+  gap:0.5rem;
+  padding:0.6rem;
+  background:rgba(251,232,197,0.95);
+}
+#message-input {
+  flex:1;
+  padding:0.8rem;
+  border-radius:var(--radius);
+  border:none;
+}
+#send-btn {
+  padding:0.8rem 1.2rem;
+  border-radius:var(--radius);
+  border:none;
+  background:var(--orange);
+  color:var(--cream-tan);
+  font-weight:bold;
+  cursor:pointer;
+  transition:0.3s;
+}
+#send-btn:hover { background:var(--pale-yellow); color:#5a1a1a; }
+
+/* ---------------- PANELS ---------------- */
+#rules-panel, #mod-panel {
+  display:none;
+  position:fixed;
+  top:20%;
+  left:50%;
+  transform:translateX(-50%);
+  background:var(--cream-tan);
+  padding:20px;
+  border-radius:var(--radius);
+  box-shadow:0 10px 30px var(--shadow);
+  z-index:1000;
+  width:90%;
+  max-width:400px;
+}
+#rules-panel h2, #mod-panel h2 { font-family:var(--font-accent); margin-bottom:10px; color:var(--deep-red); }
+#rules-panel ul { list-style:disc; margin-left:20px; margin-bottom:15px; }
+.close-btn {
+  padding:6px 12px;
+  background:var(--pale-yellow);
+  border:none;
+  border-radius:var(--radius);
+  cursor:pointer;
+  font-weight:bold;
+}
+#rules-btn, #mod-btn {
+  position:absolute;
+  top:12px;
+  padding:6px 12px;
+  border:none;
+  border-radius:var(--radius);
+  cursor:pointer;
+  font-weight:bold;
+  background:var(--pale-yellow);
+}
+#rules-btn { right:12px; }
+#mod-btn { left:12px; display:none; }
+
+/* ---------------- HAPPINESS METER ---------------- */
+.meter { height:22px; border-radius:var(--radius); background:rgba(255,255,255,0.12); margin:0.5rem 1rem; }
+.meter-bar { height:100%; width:50%; background:linear-gradient(90deg, var(--orange), var(--pale-yellow)); transition:width 0.4s ease; }
+</style>
+</head>
+
+<body>
+
+<header>🔥 Bonfire</header>
+
+<!-- AUTH -->
+<div id="auth-container">
+  <h2>Welcome to Bonfire 🔥</h2>
+  <input type="email" id="auth-email" placeholder="Email">
+  <input type="password" id="auth-password" placeholder="Password">
+  <button onclick="register()">Register</button>
+  <button onclick="login()">Login</button>
+</div>
+
+<!-- CHAT -->
+<div id="chat-container">
+  <button id="rules-btn">Rules</button>
+  <button id="mod-btn">Moderator</button>
+
+  <div id="messages"></div>
+  <div id="input-area">
+    <input type="text" id="message-input" placeholder="Type a message...">
+    <button id="send-btn">Send</button>
+  </div>
+  <div class="meter"><div id="happiness-bar" class="meter-bar"></div></div>
+</div>
+
+<!-- RULES PANEL -->
+<div id="rules-panel">
+  <h2>Community Rules</h2>
+  <ul>
+    <li>Be kind and respectful.</li>
+    <li>No harassment or hate speech.</li>
+    <li>Keep it cozy — no spam.</li>
+    <li>Respect privacy.</li>
+  </ul>
+  <button class="close-btn" id="close-rules">Close</button>
+</div>
+
+<!-- MODERATOR PANEL -->
+<div id="mod-panel">
+  <h2>Moderator Panel</h2>
+  <div id="mod-controls"></div>
+  <button class="close-btn" id="close-mod">Close</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+<script>
+const supabaseUrl = "https://jledwbwxoepxfjqdqdna.supabase.co";
+const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpsZWR3Ynd4b2VweGZqcWRxZG5hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDc5MDA1NzgsImV4cCI6MjA2MzQ3NjU3OH0.PjYsS8Bi5--U2CwZzHJkoIKANXji9VZukYwgX6PTnRs";
+const supabase = supabase.createClient(supabaseUrl, supabaseKey);
+
+let currentUser = null;
+
+// MODS
+const elderMods = ["swarup.kadam17@gmail.com","agarwalpahal5@gmail.com"];
+const mods = ["diya.thanuj@gmail.com","bandyopadhyay.aaroosh@gmail.com"];
+
+const chatContainer = document.getElementById("chat-container");
+const messagesDiv = document.getElementById("messages");
+const input = document.getElementById("message-input");
+const sendBtn = document.getElementById("send-btn");
+const modBtn = document.getElementById("mod-btn");
+const modControls = document.getElementById("mod-controls");
+
+// ---------------- AUTH ----------------
+async function register() {
+  const email = document.getElementById("auth-email").value;
+  const password = document.getElementById("auth-password").value;
+  if(!email||!password){ alert("Enter email and password"); return; }
+  const { data, error } = await supabase.auth.signUp({ email, password });
+  if(error){ alert(error.message); return; }
+  alert("Check your email to confirm registration!");
+}
+
+async function login() {
+  const email = document.getElementById("auth-email").value;
+  const password = document.getElementById("auth-password").value;
+  if(!email||!password){ alert("Enter email and password"); return; }
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  if(error){ alert(error.message); return; }
+  currentUser = data.user;
+  document.getElementById("auth-container").style.display="none";
+  chatContainer.style.display="flex";
+  setupModeratorUI(currentUser.email);
+}
+
+async function logout() {
+  await supabase.auth.signOut();
+  currentUser=null;
+  chatContainer.style.display="none";
+  document.getElementById("auth-container").style.display="flex";
+}
+
+// ---------------- MODERATOR PANEL ----------------
+function setupModeratorUI(email){
+  if(elderMods.includes(email)){
+    modBtn.style.display="block";
+    modControls.innerHTML=`<p><strong>Role:</strong> Elder Moderator</p>
+    <button>Ban User</button><button>Unban User</button><button>Delete Message</button><button>View Users</button>`;
+  } else if(mods.includes(email)){
+    modBtn.style.display="block";
+    modControls.innerHTML=`<p><strong>Role:</strong> Moderator</p><button>Delete Message</button>`;
+  }
+}
+
+// ---------------- MESSAGES ----------------
+async function loadMessages(){
+  const { data } = await supabase.from("messages").select("*").order("created_at",{ascending:true});
+  renderMessages(data);
+}
+function renderMessages(data){
+  messagesDiv.innerHTML="";
+  data.forEach(m=>{
+    const div=document.createElement("div");
+    div.textContent=`${m.user||"Anon"}: ${m.content}`;
+    messagesDiv.appendChild(div);
+  });
+}
+
+// Realtime
+supabase.channel("messages")
+  .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages"},
+  payload=>{
+    const div=document.createElement("div");
+    div.textContent=`${payload.new.user||"Anon"}: ${payload.new.content}`;
+    messagesDiv.appendChild(div);
+  })
+  .subscribe();
+
+sendBtn.addEventListener("click", async ()=>{
+  if(!currentUser) return;
+  const text=input.value.trim();
+  if(!text) return;
+  await supabase.from("messages").insert([{ content:text, user:currentUser.email }]);
+  input.value="";
+});
+
+loadMessages();
+
+// ---------------- RULES PANEL ----------------
+document.getElementById("rules-btn").addEventListener("click",()=>{document.getElementById("rules-panel").style.display="block"});
+document.getElementById("close-rules").addEventListener("click",()=>{document.getElementById("rules-panel").style.display="none"});
+modBtn.addEventListener("click",()=>{document.getElementById("mod-panel").style.display="block"});
+document.getElementById("close-mod").addEventListener("click",()=>{document.getElementById("mod-panel").style.display="none"});
+</script>
+
+</body>
+</html>
